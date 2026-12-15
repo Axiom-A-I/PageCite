@@ -1,0 +1,55 @@
+# One-command local stack.
+#   docker compose up -d                 # Postgres (pgvector), Qdrant, Ollama (+ pulls models)
+#   docker compose --profile app up -d   # ...plus the PageCite web host on http://localhost:8080
+services:
+  postgres:
+    image: pgvector/pgvector:0.8.7-pg18
+    environment:
+      POSTGRES_USER: rag
+      POSTGRES_PASSWORD: rag
+      POSTGRES_DB: rag
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rag"]
+      interval: 5s
+      retries: 10
+
+  qdrant:
+    image: qdrant/qdrant:v1.20.3
+    ports: ["6333:6333", "6334:6334"]
+    volumes: [qdrant:/qdrant/storage]
+
+  ollama:
+    image: ollama/ollama:0.40.21
+    ports: ["11434:11434"]
+    volumes: [ollama:/root/.ollama]
+
+  ollama-pull:
+    image: ollama/ollama:0.40.21
+    depends_on: [ollama]
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+    entrypoint: ["sh", "-c", "sleep 3 && ollama pull nomic-embed-text && ollama pull llama3.2"]
+    restart: "no"
+
+  web:
+    profiles: ["app"]
+    build: .
+    ports: ["8080:8080"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      ollama-pull: { condition: service_completed_successfully }
+    environment:
+      PageCite__Store: Postgres
+      PageCite__ConnectionStrings__Postgres: Host=postgres;Database=rag;Username=rag;Password=rag
+      PageCite__ConnectionStrings__Qdrant: http://qdrant:6334
+      PageCite__OpenAI__BaseUrl: http://ollama:11434/v1
+      PageCite__OpenAI__ChatModel: llama3.2
+      PageCite__OpenAI__EmbeddingBaseUrl: http://ollama:11434/v1
+      PageCite__OpenAI__EmbeddingModel: nomic-embed-text
+
+volumes:
+  pgdata:
+  qdrant:
+  ollama:

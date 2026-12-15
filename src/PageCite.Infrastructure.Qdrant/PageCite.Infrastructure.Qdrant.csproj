@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>PageCite Qdrant vector store: dense plus BM25 sparse vectors with server-side RRF fusion.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\PageCite.Application\PageCite.Application.csproj" />
+    <PackageReference Include="Qdrant.Client" />
+  </ItemGroup>
+</Project>

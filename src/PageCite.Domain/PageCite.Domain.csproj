@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>PageCite domain: documents, chunks, hits, citations and pure retrieval algorithms (BM25, reciprocal rank fusion, cosine). No dependencies.</Description>
+  </PropertyGroup>
+</Project>

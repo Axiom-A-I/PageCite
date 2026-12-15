@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>PageCite PostgreSQL vector store: pgvector HNSW plus tsvector full-text, fused in one SQL query.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\PageCite.Application\PageCite.Application.csproj" />
+    <PackageReference Include="Npgsql" />
+    <PackageReference Include="Pgvector" />
+  </ItemGroup>
+</Project>

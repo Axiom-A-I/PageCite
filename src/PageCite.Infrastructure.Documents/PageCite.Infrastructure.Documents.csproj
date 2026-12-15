@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>PageCite document loaders for PDF (PdfPig) and Word .docx (Open XML SDK). Output is markdown, so chunks keep page and heading context.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\PageCite.Infrastructure\PageCite.Infrastructure.csproj" />
+    <PackageReference Include="PdfPig" />
+    <PackageReference Include="DocumentFormat.OpenXml" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="PageCite.UnitTests" />
+  </ItemGroup>
+</Project>

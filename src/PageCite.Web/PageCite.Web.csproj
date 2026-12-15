@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <Description>PageCite HTTP host: REST API, streaming answers (SSE), MCP server and a browser playground.</Description>
+    <IsPackable>false</IsPackable>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <UserSecretsId>pagecite-web</UserSecretsId>
+    <ContainerRepository>pagecite</ContainerRepository>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\PageCite.Infrastructure\PageCite.Infrastructure.csproj" />
+    <ProjectReference Include="..\PageCite.Infrastructure.Documents\PageCite.Infrastructure.Documents.csproj" />
+    <ProjectReference Include="..\PageCite.Infrastructure.OpenAI\PageCite.Infrastructure.OpenAI.csproj" />
+    <ProjectReference Include="..\PageCite.Infrastructure.Sqlite\PageCite.Infrastructure.Sqlite.csproj" />
+    <ProjectReference Include="..\PageCite.Infrastructure.Postgres\PageCite.Infrastructure.Postgres.csproj" />
+    <ProjectReference Include="..\PageCite.Infrastructure.Qdrant\PageCite.Infrastructure.Qdrant.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="ModelContextProtocol.AspNetCore" />
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+    <PackageReference Include="Scalar.AspNetCore" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="PageCite.Web.Tests" />
+  </ItemGroup>
+</Project>

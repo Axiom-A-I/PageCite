@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PageCite playground</title>
+<style>
+  :root { --bg:#0f1115; --panel:#171a21; --line:#262b36; --text:#e6e8ee; --muted:#8a93a6; --accent:#7aa2ff; --ok:#5fd3a5; }
+  @media (prefers-color-scheme: light) { :root { --bg:#f6f7f9; --panel:#fff; --line:#e3e6ec; --text:#171a21; --muted:#5c6475; --accent:#3557d6; --ok:#13865c; } }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.55 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--text); }
+  header { padding:20px 28px; border-bottom:1px solid var(--line); display:flex; gap:16px; align-items:baseline; }
+  header h1 { font-size:18px; margin:0; letter-spacing:.2px; }
+  header nav { margin-left:auto; display:flex; gap:16px; font-size:13px; }
+  a { color:var(--accent); text-decoration:none; }
+  main { display:grid; grid-template-columns: 340px 1fr; gap:20px; padding:20px 28px; max-width:1280px; margin:0 auto; }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; } }
+  section { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:16px; }
+  h2 { font-size:13px; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); margin:0 0 12px; }
+  label { display:block; font-size:12px; color:var(--muted); margin:10px 0 4px; }
+  input, textarea, select { width:100%; background:transparent; color:var(--text); border:1px solid var(--line); border-radius:6px; padding:8px 10px; font:inherit; }
+  textarea { min-height:120px; resize:vertical; }
+  button { background:var(--accent); color:#fff; border:0; border-radius:6px; padding:8px 14px; font:inherit; font-weight:600; cursor:pointer; margin-top:10px; }
+  button.secondary { background:transparent; color:var(--accent); border:1px solid var(--line); }
+  button:disabled { opacity:.5; cursor:default; }
+  .row { display:flex; gap:8px; align-items:end; }
+  .row > * { flex:1; }
+  ul.docs { list-style:none; padding:0; margin:8px 0 0; font-size:13px; }
+  ul.docs li { display:flex; justify-content:space-between; padding:4px 0; border-bottom:1px dashed var(--line); }
+  ul.docs button { margin:0; padding:0 6px; background:none; color:var(--muted); font-weight:400; }
+  #answer { white-space:pre-wrap; min-height:60px; font-size:15px; }
+  .cite { color:var(--accent); font-weight:600; cursor:pointer; }
+  .src { border-top:1px solid var(--line); padding:10px 0; font-size:13px; }
+  .src b { color:var(--accent); }
+  .src .meta { color:var(--muted); font-size:12px; }
+  .src.hl { background:color-mix(in srgb, var(--accent) 10%, transparent); }
+  .status { font-size:12px; color:var(--muted); margin-top:8px; min-height:1em; }
+  .status.ok { color:var(--ok); }
+  .checks { display:flex; gap:14px; font-size:13px; margin-top:10px; }
+  .checks label { display:flex; gap:6px; align-items:center; margin:0; color:var(--text); font-size:13px; }
+  .checks input { width:auto; }
+</style>
+</head>
+<body>
+<header>
+  <h1>PageCite playground</h1>
+  <nav><a href="/docs">API reference</a><a href="/openapi/v1.json">OpenAPI</a><a href="https://github.com/Axiom-A-I/PageCite">GitHub</a></nav>
+</header>
+<main>
+  <div>
+    <section>
+      <h2>Add knowledge</h2>
+      <label for="file">Upload files (PDF, Word, markdown, text, HTML)</label>
+      <input id="file" type="file" multiple accept=".pdf,.docx,.md,.markdown,.txt,.rst,.csv,.json,.log,.html,.htm">
+      <label for="docId">…or paste text</label>
+      <input id="docId" placeholder="Document id, e.g. handbook">
+      <textarea id="docText" placeholder="Paste markdown or text"></textarea>
+      <button id="ingest">Ingest</button>
+      <div class="status" id="ingestStatus"></div>
+    </section>
+    <section style="margin-top:20px">
+      <h2>Documents</h2>
+      <ul class="docs" id="docs"></ul>
+    </section>
+  </div>
+  <div>
+    <section>
+      <h2>Ask</h2>
+      <textarea id="q" style="min-height:70px" placeholder="Ask a question about your documents"></textarea>
+      <div class="row">
+        <div><label for="mode">Retrieval</label>
+          <select id="mode"><option>Hybrid</option><option>Dense</option><option>Keyword</option></select></div>
+        <div><label for="topk">Top K</label><input id="topk" type="number" min="1" max="20" value="6"></div>
+      </div>
+      <div class="checks"><label><input type="checkbox" id="rerank"> LLM rerank</label></div>
+      <div class="row" style="flex:0">
+        <button id="ask">Ask</button>
+        <button id="search" class="secondary">Search only</button>
+      </div>
+    </section>
+    <section style="margin-top:20px">
+      <h2>Answer</h2>
+      <div id="answer"></div>
+      <div class="status" id="askStatus"></div>
+      <div id="sources"></div>
+    </section>
+  </div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => (s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+async function loadDocs() {
+  const ids = await (await fetch('/api/documents')).json();
+  $('docs').innerHTML = ids.length ? ids.map(id => `<li><span>${esc(id)}</span><button data-id="${esc(id)}" title="Delete">✕</button></li>`).join('') : '<li class="meta">No documents yet.</li>';
+}
+$('docs').onclick = async e => {
+  const id = e.target.dataset?.id; if (!id) return;
+  await fetch('/api/documents/' + encodeURIComponent(id), { method: 'DELETE' }); loadDocs();
+};
+
+async function problem(r) {
+  if (r.status === 413) return 'File too large. Raise PageCite__MaxUploadMegabytes in .env.local.';
+  const body = await r.text();
+  try { const p = JSON.parse(body); return Object.values(p.errors ?? {}).flat().join(' ') || p.detail || p.title || body; } catch { return body; }
+}
+
+$('ingest').onclick = async () => {
+  const status = $('ingestStatus'); status.className = 'status'; status.textContent = 'Ingesting… Scanned PDFs are read page by page and can take a minute.';
+  try {
+    let results = [];
+    if ($('file').files.length) {
+      const form = new FormData(); for (const f of $('file').files) form.append('files', f);
+      let r = await fetch('/api/documents/upload', { method: 'POST', body: form });
+      if (r.status === 409) {
+        const { existing } = await r.json();
+        if (!confirm(`Already stored: ${existing.join(', ')}. Replace?`)) { status.textContent = 'Upload cancelled. Nothing was changed.'; return; }
+        r = await fetch('/api/documents/upload?replace=true', { method: 'POST', body: form });
+      }
+      if (!r.ok) throw new Error(await problem(r)); results = await r.json();
+    }
+    if ($('docText').value.trim()) {
+      const r = await fetch('/api/documents', { method: 'POST', headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({ id: $('docId').value.trim() || 'pasted-' + Date.now(), content: $('docText').value }) });
+      if (!r.ok) throw new Error(await problem(r)); results.push(await r.json());
+    }
+    status.className = results.some(r => r.warnings?.length) ? 'status' : 'status ok';
+    status.textContent = results.map(r =>
+      `${r.documentId}: ${r.chunks} chunks` + (r.pages ? `, ${r.pages} pages` : '') + (r.ocrPages ? ` (OCR: pages ${r.ocrPages})` : '')
+      + (r.warnings?.length ? ` ⚠ ${r.warnings.join(' ')}` : '')).join(' · ') || 'Nothing to ingest.';
+    $('file').value = ''; $('docText').value = '';
+    loadDocs();
+  } catch (err) { status.textContent = 'Failed: ' + err.message; }
+};
+
+function query() {
+  return { query: $('q').value, mode: $('mode').value, topK: +$('topk').value, rerank: $('rerank').checked };
+}
+
+function renderSources(items, cited) {
+  $('sources').innerHTML = items.map((s, i) => `
+    <div class="src" id="src-${s.number ?? i + 1}">
+      <b>[${s.number ?? i + 1}]</b> ${esc(s.title ?? s.documentId)}
+      <span class="meta">${esc(s.source ?? '')}${s.score !== undefined ? ' · score ' + s.score.toFixed(3) : ''}</span>
+      <div>${esc((s.snippet ?? s.text).slice(0, 400))}${(s.snippet ?? s.text).length > 400 ? '…' : ''}</div>
+    </div>`).join('');
+}
+
+function linkCitations(text) {
+  return esc(text).replace(/\[(\d+(?:\s*,\s*\d+)*)\]/g, (m, nums) =>
+    '[' + nums.split(',').map(n => `<span class="cite" data-n="${n.trim()}">${n.trim()}</span>`).join(', ') + ']');
+}
+$('answer').onclick = e => {
+  const n = e.target.dataset?.n; if (!n) return;
+  document.querySelectorAll('.src').forEach(el => el.classList.remove('hl'));
+  const el = $('src-' + n); if (el) { el.classList.add('hl'); el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+};
+
+$('search').onclick = async () => {
+  $('answer').textContent = ''; $('askStatus').textContent = 'Searching…';
+  const t = performance.now();
+  const r = await fetch('/api/search', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(query()) });
+  if (!r.ok) { $('askStatus').textContent = 'Failed: ' + await problem(r); return; }
+  const hits = await r.json();
+  $('askStatus').textContent = `${hits.length} hits in ${Math.round(performance.now() - t)} ms`;
+  renderSources(hits);
+};
+
+$('ask').onclick = async () => {
+  if (!$('q').value.trim()) return;
+  $('ask').disabled = true; $('answer').textContent = ''; $('sources').innerHTML = ''; $('askStatus').textContent = 'Retrieving…';
+  const t = performance.now(); let text = '';
+  try {
+    const r = await fetch('/api/ask/stream', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(query()) });
+    if (!r.ok) throw new Error(await problem(r));
+    const reader = r.body.getReader(); const dec = new TextDecoder(); let buf = '';
+    for (;;) {
+      const { value, done } = await reader.read(); if (done) break;
+      buf += dec.decode(value, { stream: true });
+      let i;
+      while ((i = buf.indexOf('\n\n')) >= 0) {
+        const block = buf.slice(0, i); buf = buf.slice(i + 2);
+        const evt = /^event: (.*)$/m.exec(block)?.[1]; const data = JSON.parse(/^data: (.*)$/m.exec(block)?.[1] ?? 'null');
+        if (evt === 'sources') { renderSources(data); $('askStatus').textContent = 'Generating…'; }
+        if (evt === 'token') { text += data; $('answer').innerHTML = linkCitations(text); }
+        if (evt === 'done') $('askStatus').textContent = `Done in ${Math.round(performance.now() - t)} ms`;
+      }
+    }
+  } catch (err) { $('askStatus').textContent = 'Failed: ' + err.message; }
+  $('ask').disabled = false;
+};
+$('q').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) $('ask').click(); });
+
+loadDocs();
+</script>
+</body>
+</html>

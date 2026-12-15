@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>PageCite application layer: ports (IVectorStore, IReranker, IContextualizer), chunkers and the ingest / search / ask use cases. Built on Microsoft.Extensions.AI.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\PageCite.Domain\PageCite.Domain.csproj" />
+    <PackageReference Include="Microsoft.Extensions.AI" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
+    <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>PageCite infrastructure: in-memory vector store and file loaders (text, markdown, HTML).</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\PageCite.Application\PageCite.Application.csproj" />
+  </ItemGroup>
+</Project>

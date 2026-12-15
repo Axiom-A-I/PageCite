@@ -1,0 +1,8 @@
+**/bin
+**/obj
+**/*.db*
+.git
+.github
+graft
+.env*
+node_modules

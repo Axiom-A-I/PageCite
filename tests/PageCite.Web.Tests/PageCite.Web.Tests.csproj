@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\PageCite.Web\PageCite.Web.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="..\PageCite.UnitTests\Fakes\Fakes.cs" Link="Fakes.cs" />
+    <Compile Include="..\PageCite.UnitTests\Infrastructure\SampleFiles.cs" Link="SampleFiles.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+    <PackageReference Include="ModelContextProtocol" />
+    <PackageReference Include="Npgsql" />
+  </ItemGroup>
+</Project>

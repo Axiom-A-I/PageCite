@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\PageCite.Infrastructure\PageCite.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\PageCite.Infrastructure.Sqlite\PageCite.Infrastructure.Sqlite.csproj" />
+    <ProjectReference Include="..\..\src\PageCite.Infrastructure.Postgres\PageCite.Infrastructure.Postgres.csproj" />
+    <ProjectReference Include="..\..\src\PageCite.Infrastructure.Qdrant\PageCite.Infrastructure.Qdrant.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Testcontainers.PostgreSql" />
+    <PackageReference Include="Testcontainers.Qdrant" />
+  </ItemGroup>
+</Project>

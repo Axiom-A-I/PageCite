@@ -1,0 +1,21 @@
+<Solution>
+  <Folder Name="/samples/">
+    <Project Path="samples/QuickStart/QuickStart.csproj" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/PageCite.Application/PageCite.Application.csproj" />
+    <Project Path="src/PageCite.Domain/PageCite.Domain.csproj" />
+    <Project Path="src/PageCite.Infrastructure.Documents/PageCite.Infrastructure.Documents.csproj" />
+    <Project Path="src/PageCite.Infrastructure.OpenAI/PageCite.Infrastructure.OpenAI.csproj" />
+    <Project Path="src/PageCite.Infrastructure.Postgres/PageCite.Infrastructure.Postgres.csproj" />
+    <Project Path="src/PageCite.Infrastructure.Qdrant/PageCite.Infrastructure.Qdrant.csproj" />
+    <Project Path="src/PageCite.Infrastructure.Sqlite/PageCite.Infrastructure.Sqlite.csproj" />
+    <Project Path="src/PageCite.Infrastructure/PageCite.Infrastructure.csproj" />
+    <Project Path="src/PageCite.Web/PageCite.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/PageCite.IntegrationTests/PageCite.IntegrationTests.csproj" />
+    <Project Path="tests/PageCite.UnitTests/PageCite.UnitTests.csproj" />
+    <Project Path="tests/PageCite.Web.Tests/PageCite.Web.Tests.csproj" />
+  </Folder>
+</Solution>
